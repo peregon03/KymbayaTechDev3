@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="flecha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
+    </marker>
+    <marker id="flecha-roja" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="800" fill="#ffffff"/>
+
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Arquitectura general – tienda-microservicios</text>
+
+  <!-- Navegador -->
+  <rect x="510" y="56" width="180" height="46" rx="23" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="600" y="85" text-anchor="middle" font-size="16" fill="#0f172a">Navegador (usuario)</text>
+
+  <!-- Red docker -->
+  <rect x="30" y="128" width="1140" height="650" rx="14" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-dasharray="8 6"/>
+  <text x="48" y="152" font-size="14" fill="#0369a1" font-weight="600">Docker Compose · red tienda-net · 6 contenedores</text>
+
+  <!-- Frontend -->
+  <rect x="455" y="168" width="290" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="600" y="197" text-anchor="middle" font-size="17" font-weight="700" fill="#1e3a8a">frontend-service :8080</text>
+  <text x="600" y="220" text-anchor="middle" font-size="13" fill="#1e40af">Spring MVC + Thymeleaf + Bootstrap 5</text>
+
+  <!-- Gateway -->
+  <rect x="405" y="290" width="390" height="84" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="600" y="320" text-anchor="middle" font-size="17" font-weight="700" fill="#4c1d95">api-gateway :8090</text>
+  <text x="600" y="342" text-anchor="middle" font-size="13" fill="#5b21b6">Spring Cloud Gateway · patrón API Gateway</text>
+  <text x="600" y="362" text-anchor="middle" font-size="13" fill="#5b21b6">Filtro global JWT (401/403) · enrutamiento por Path · CORS</text>
+
+  <!-- Servicios -->
+  <rect x="70" y="456" width="300" height="104" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="220" y="485" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">usuarios-service :8081</text>
+  <text x="220" y="508" text-anchor="middle" font-size="13" fill="#166534">Login JWT + BCrypt · CRUD usuarios</text>
+  <text x="220" y="527" text-anchor="middle" font-size="13" fill="#166534">CRUD clientes · búsqueda</text>
+  <text x="220" y="548" text-anchor="middle" font-size="12" fill="#15803d">tablas: usuario, cliente</text>
+
+  <rect x="450" y="456" width="300" height="104" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="600" y="485" text-anchor="middle" font-size="17" font-weight="700" fill="#14532d">inventario-service :8082</text>
+  <text x="600" y="508" text-anchor="middle" font-size="13" fill="#166534">CRUD productos · movimientos</text>
+  <text x="600" y="527" text-anchor="middle" font-size="13" fill="#166534">ENTRADA / SALIDA / AJUSTE · descontar</text>
+  <text x="600" y="548" text-anchor="middle" font-size="12" fill="#15803d">tablas: producto, movimiento_inventario</text>
+
+  <rect x="830" y="456" width="300" height="104" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+  <text x="980" y="485" text-anchor="middle" font-size="17" font-weight="700" fill="#78350f">pedidos-service :8083</text>
+  <text x="980" y="508" text-anchor="middle" font-size="13" fill="#92400e">Servicio principal del dominio</text>
+  <text x="980" y="527" text-anchor="middle" font-size="13" fill="#92400e">CRUD pedidos · cálculo de totales</text>
+  <text x="980" y="548" text-anchor="middle" font-size="12" fill="#b45309">tablas: pedido, detalle_pedido</text>
+
+  <!-- MySQL -->
+  <path d="M470,650 a130,18 0 0,0 260,0 v80 a130,18 0 0,1 -260,0 z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+  <ellipse cx="600" cy="650" rx="130" ry="18" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+  <text x="600" y="698" text-anchor="middle" font-size="17" font-weight="700" fill="#0c4a6e">MySQL 8 · tienda_db</text>
+  <text x="600" y="720" text-anchor="middle" font-size="12" fill="#075985">:3306 (3307 en el host) · init.sql</text>
+
+  <!-- Flechas principales -->
+  <line x1="600" y1="102" x2="600" y2="166" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="612" y="140" font-size="13" fill="#334155">HTTP :8080</text>
+  <line x1="600" y1="238" x2="600" y2="288" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="612" y="268" font-size="13" fill="#334155">REST + Authorization: Bearer JWT</text>
+
+  <path d="M470,374 C400,410 260,410 230,454" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="200" y="412" font-size="12" fill="#334155">/api/auth/** · /api/usuarios/** · /api/clientes/**</text>
+  <line x1="600" y1="374" x2="600" y2="454" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="612" y="425" font-size="12" fill="#334155">/api/productos/** · /api/inventario/**</text>
+  <path d="M730,374 C800,410 950,410 975,454" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#flecha)"/>
+  <text x="900" y="412" font-size="12" fill="#334155">/api/pedidos/**</text>
+
+  <!-- Comunicacion entre servicios -->
+  <path d="M830,590 C700,620 520,620 372,580" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#flecha-roja)"/>
+  <text x="380" y="612" font-size="12" fill="#b45309">valida cliente (GET /api/clientes/{id})</text>
+  <line x1="830" y1="520" x2="752" y2="520" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#flecha-roja)"/>
+  <text x="757" y="584" font-size="12" fill="#b45309">precio + descontar stock</text>
+
+  <!-- A la base de datos -->
+  <line x1="220" y1="560" x2="490" y2="680" stroke="#0284c7" stroke-width="1.8" marker-end="url(#flecha)"/>
+  <line x1="600" y1="560" x2="600" y2="630" stroke="#0284c7" stroke-width="1.8" marker-end="url(#flecha)"/>
+  <line x1="980" y1="560" x2="710" y2="680" stroke="#0284c7" stroke-width="1.8" marker-end="url(#flecha)"/>
+  <text x="270" y="650" font-size="12" fill="#0369a1">JPA (solo sus tablas)</text>
+  <text x="820" y="650" font-size="12" fill="#0369a1">JPA (solo sus tablas)</text>
+
+  <!-- Leyenda -->
+  <line x1="60" y1="752" x2="100" y2="752" stroke="#334155" stroke-width="2"/>
+  <text x="108" y="756" font-size="12" fill="#334155">Petición enrutada por el gateway</text>
+  <line x1="320" y1="752" x2="360" y2="752" stroke="#b45309" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="368" y="756" font-size="12" fill="#334155">Comunicación síncrona REST entre servicios (RestClient)</text>
+  <line x1="760" y1="752" x2="800" y2="752" stroke="#0284c7" stroke-width="2"/>
+  <text x="808" y="756" font-size="12" fill="#334155">Acceso a datos con Spring Data JPA</text>
+</svg>

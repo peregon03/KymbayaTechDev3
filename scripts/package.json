@@ -1,0 +1,13 @@
+{
+  "name": "tienda-scripts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Utilidades: capturas automaticas (Playwright) y generacion del PDF",
+  "scripts": {
+    "capturas": "node capturas.js",
+    "pdf": "node generar-pdf.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

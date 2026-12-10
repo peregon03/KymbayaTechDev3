@@ -1,0 +1,294 @@
+{
+  "info": {
+    "name": "Tienda microservicios (via API Gateway)",
+    "description": "Proyecto final Desarrollo de Software III - Universidad del Valle. Ejecute primero 'Auth / Login (admin)': guarda el JWT en la variable {{token}} y el resto de requests lo envian como Bearer.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8090" },
+    { "key": "token", "value": "" },
+    { "key": "clienteId", "value": "1" },
+    { "key": "productoId", "value": "1" },
+    { "key": "pedidoId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login (admin)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('token', body.token);"
+            ]}
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Login (vendedor)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]}
+          }],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"vendedor\",\n  \"password\": \"vendedor123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Registro (crea VENDEDOR)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"nuevo.vendedor\",\n  \"password\": \"clave123\"\n}" },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Productos SIN token (espera 401)",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "pm.test('Status 401', () => pm.response.to.have.status(401));"
+            ]}
+          }],
+          "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/productos" }
+        }
+      ]
+    },
+    {
+      "name": "Usuarios (solo ADMIN)",
+      "item": [
+        { "name": "Listar usuarios", "request": { "method": "GET", "url": "{{baseUrl}}/api/usuarios" } },
+        { "name": "Obtener usuario", "request": { "method": "GET", "url": "{{baseUrl}}/api/usuarios/1" } },
+        {
+          "name": "Crear usuario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"cajero\",\n  \"password\": \"cajero123\",\n  \"rol\": \"VENDEDOR\",\n  \"activo\": true\n}" },
+            "url": "{{baseUrl}}/api/usuarios"
+          }
+        },
+        {
+          "name": "Actualizar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"vendedor\",\n  \"password\": \"\",\n  \"rol\": \"VENDEDOR\",\n  \"activo\": true\n}" },
+            "url": "{{baseUrl}}/api/usuarios/2"
+          }
+        },
+        { "name": "Eliminar usuario", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/usuarios/3" } }
+      ]
+    },
+    {
+      "name": "Clientes",
+      "item": [
+        { "name": "Listar clientes", "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes" } },
+        { "name": "Buscar clientes", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/clientes/buscar?q=gomez", "host": ["{{baseUrl}}"], "path": ["api", "clientes", "buscar"], "query": [{ "key": "q", "value": "gomez" }] } } },
+        { "name": "Obtener cliente", "request": { "method": "GET", "url": "{{baseUrl}}/api/clientes/{{clienteId}}" } },
+        {
+          "name": "Crear cliente",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('clienteId', pm.response.json().id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Paula\",\n  \"apellido\": \"Restrepo Díaz\",\n  \"documento\": \"1143999888\",\n  \"email\": \"paula.restrepo@gmail.com\",\n  \"telefono\": \"3001112233\",\n  \"direccion\": \"Calle 9 # 40-10, Cali\",\n  \"usuarioId\": 2\n}" },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear cliente con documento duplicado (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Otra\",\n  \"apellido\": \"Persona\",\n  \"documento\": \"1107456789\",\n  \"email\": \"otra.persona@gmail.com\"\n}" },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Crear cliente invalido (400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"\",\n  \"apellido\": \"Sin nombre\",\n  \"documento\": \"abc\",\n  \"email\": \"no-es-email\"\n}" },
+            "url": "{{baseUrl}}/api/clientes"
+          }
+        },
+        {
+          "name": "Actualizar cliente",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Paula Andrea\",\n  \"apellido\": \"Restrepo Díaz\",\n  \"documento\": \"1143999888\",\n  \"email\": \"paula.restrepo@gmail.com\",\n  \"telefono\": \"3001112233\",\n  \"direccion\": \"Calle 9 # 40-10, Cali\",\n  \"usuarioId\": 2\n}" },
+            "url": "{{baseUrl}}/api/clientes/{{clienteId}}"
+          }
+        },
+        { "name": "Eliminar cliente", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/clientes/{{clienteId}}" } }
+      ]
+    },
+    {
+      "name": "Productos",
+      "item": [
+        { "name": "Listar productos", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos" } },
+        { "name": "Filtrar por categoria", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/productos?categoria=Bebidas", "host": ["{{baseUrl}}"], "path": ["api", "productos"], "query": [{ "key": "categoria", "value": "Bebidas" }] } } },
+        { "name": "Buscar por nombre", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/productos?nombre=caf", "host": ["{{baseUrl}}"], "path": ["api", "productos"], "query": [{ "key": "nombre", "value": "caf" }] } } },
+        { "name": "Categorias", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos/categorias" } },
+        { "name": "Obtener producto", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos/{{productoId}}" } },
+        { "name": "Movimientos de un producto", "request": { "method": "GET", "url": "{{baseUrl}}/api/productos/{{productoId}}/movimientos" } },
+        {
+          "name": "Crear producto",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('productoId', pm.response.json().id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"P016\",\n  \"nombre\": \"Galletas Ducales x3\",\n  \"descripcion\": \"Galletas saladas, paquete x3\",\n  \"categoria\": \"Snacks\",\n  \"precio\": 6200,\n  \"stock\": 30,\n  \"activo\": true\n}" },
+            "url": "{{baseUrl}}/api/productos"
+          }
+        },
+        {
+          "name": "Actualizar producto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"codigo\": \"P016\",\n  \"nombre\": \"Galletas Ducales x3\",\n  \"descripcion\": \"Galletas saladas, paquete x3\",\n  \"categoria\": \"Snacks\",\n  \"precio\": 6500,\n  \"stock\": 28,\n  \"activo\": true\n}" },
+            "url": "{{baseUrl}}/api/productos/{{productoId}}"
+          }
+        },
+        { "name": "Eliminar producto", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/productos/{{productoId}}" } }
+      ]
+    },
+    {
+      "name": "Inventario",
+      "item": [
+        { "name": "Listar movimientos", "request": { "method": "GET", "url": "{{baseUrl}}/api/inventario/movimientos" } },
+        {
+          "name": "Registrar ENTRADA",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 5,\n  \"tipo\": \"ENTRADA\",\n  \"cantidad\": 20,\n  \"motivo\": \"Compra a proveedor\"\n}" },
+            "url": "{{baseUrl}}/api/inventario/movimientos"
+          }
+        },
+        {
+          "name": "Registrar AJUSTE negativo",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 1,\n  \"tipo\": \"AJUSTE\",\n  \"cantidad\": -2,\n  \"motivo\": \"Empaque roto\"\n}" },
+            "url": "{{baseUrl}}/api/inventario/movimientos"
+          }
+        },
+        {
+          "name": "Descontar stock (usado por pedidos-service)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 1,\n  \"cantidad\": 1,\n  \"motivo\": \"Prueba de descuento\"\n}" },
+            "url": "{{baseUrl}}/api/inventario/descontar"
+          }
+        },
+        {
+          "name": "Descontar sin stock (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"productoId\": 11,\n  \"cantidad\": 999,\n  \"motivo\": \"Debe fallar\"\n}" },
+            "url": "{{baseUrl}}/api/inventario/descontar"
+          }
+        },
+        { "name": "Eliminar movimiento", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/inventario/movimientos/1" } }
+      ]
+    },
+    {
+      "name": "Pedidos",
+      "item": [
+        { "name": "Listar pedidos", "request": { "method": "GET", "url": "{{baseUrl}}/api/pedidos" } },
+        { "name": "Filtrar por estado", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/pedidos?estado=PENDIENTE", "host": ["{{baseUrl}}"], "path": ["api", "pedidos"], "query": [{ "key": "estado", "value": "PENDIENTE" }] } } },
+        { "name": "Filtrar por cliente", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/pedidos?clienteId=1", "host": ["{{baseUrl}}"], "path": ["api", "pedidos"], "query": [{ "key": "clienteId", "value": "1" }] } } },
+        { "name": "Obtener pedido", "request": { "method": "GET", "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" } },
+        {
+          "name": "Crear pedido",
+          "event": [{
+            "listen": "test",
+            "script": { "type": "text/javascript", "exec": [
+              "if (pm.response.code === 201) { pm.collectionVariables.set('pedidoId', pm.response.json().id); }"
+            ]}
+          }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clienteId\": 1,\n  \"observaciones\": \"Pedido de prueba desde Postman\",\n  \"items\": [\n    { \"productoId\": 1, \"cantidad\": 2 },\n    { \"productoId\": 6, \"cantidad\": 3 }\n  ]\n}" },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Crear pedido sin stock (409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"clienteId\": 1,\n  \"items\": [ { \"productoId\": 11, \"cantidad\": 50 } ]\n}" },
+            "url": "{{baseUrl}}/api/pedidos"
+          }
+        },
+        {
+          "name": "Actualizar pedido (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"PAGADO\",\n  \"observaciones\": \"Pagado por transferencia\"\n}" },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}"
+          }
+        },
+        {
+          "name": "Cambiar estado (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"ENVIADO\"\n}" },
+            "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        { "name": "Eliminar pedido", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/pedidos/{{pedidoId}}" } }
+      ]
+    },
+    {
+      "name": "Salud",
+      "item": [
+        { "name": "Gateway health", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/actuator/health" } },
+        { "name": "Rutas del gateway", "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/actuator/gateway/routes" } }
+      ]
+    }
+  ]
+}

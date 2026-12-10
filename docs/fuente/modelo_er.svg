@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">Modelo entidad-relación – tienda_db</text>
+
+  <style>
+    .t { fill: #ffffff; stroke: #334155; stroke-width: 1.5; }
+    .h { stroke: #334155; stroke-width: 1.5; }
+    .nombre { font-weight: 700; fill: #ffffff; font-size: 15px; }
+    .pk { font-weight: 700; fill: #0f172a; }
+    .fk { fill: #b45309; font-weight: 600; }
+    .c { fill: #1e293b; }
+    .tipo { fill: #64748b; }
+    .rel { stroke: #475569; stroke-width: 1.8; fill: none; }
+    .card { font-weight: 700; fill: #475569; font-size: 14px; }
+    .grupo { font-size: 12px; font-weight: 600; }
+  </style>
+
+  <!-- usuario -->
+  <g transform="translate(40,70)">
+    <rect class="t" width="300" height="160" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#16a34a"/>
+    <text class="nombre" x="12" y="21">usuario</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="c" x="12" y="74">username (UNIQUE)</text><text class="tipo" x="288" y="74" text-anchor="end">VARCHAR(50)</text>
+    <text class="c" x="12" y="96">password_hash</text><text class="tipo" x="288" y="96" text-anchor="end">VARCHAR(100)</text>
+    <text class="c" x="12" y="118">rol</text><text class="tipo" x="288" y="118" text-anchor="end">ENUM(ADMIN,VENDEDOR)</text>
+    <text class="c" x="12" y="140">activo · created_at</text><text class="tipo" x="288" y="140" text-anchor="end">BOOLEAN · DATETIME</text>
+  </g>
+
+  <!-- cliente -->
+  <g transform="translate(40,330)">
+    <rect class="t" width="300" height="226" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#16a34a"/>
+    <text class="nombre" x="12" y="21">cliente  (Tabla A)</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="c" x="12" y="74">nombre · apellido</text><text class="tipo" x="288" y="74" text-anchor="end">VARCHAR(80)</text>
+    <text class="c" x="12" y="96">documento (UNIQUE)</text><text class="tipo" x="288" y="96" text-anchor="end">VARCHAR(20)</text>
+    <text class="c" x="12" y="118">email (UNIQUE)</text><text class="tipo" x="288" y="118" text-anchor="end">VARCHAR(120)</text>
+    <text class="c" x="12" y="140">telefono</text><text class="tipo" x="288" y="140" text-anchor="end">VARCHAR(20)</text>
+    <text class="c" x="12" y="162">direccion</text><text class="tipo" x="288" y="162" text-anchor="end">VARCHAR(150)</text>
+    <text class="fk" x="12" y="184">FK usuario_id (NULL)</text><text class="tipo" x="288" y="184" text-anchor="end">→ usuario.id</text>
+    <text class="c" x="12" y="206">created_at</text><text class="tipo" x="288" y="206" text-anchor="end">DATETIME</text>
+  </g>
+
+  <!-- pedido -->
+  <g transform="translate(450,330)">
+    <rect class="t" width="300" height="160" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#d97706"/>
+    <text class="nombre" x="12" y="21">pedido  (Tabla C)</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="fk" x="12" y="74">FK cliente_id</text><text class="tipo" x="288" y="74" text-anchor="end">→ cliente.id</text>
+    <text class="c" x="12" y="96">fecha</text><text class="tipo" x="288" y="96" text-anchor="end">DATETIME</text>
+    <text class="c" x="12" y="118">estado</text><text class="tipo" x="288" y="118" text-anchor="end">ENUM(PENDIENTE…CANCELADO)</text>
+    <text class="c" x="12" y="140">total · observaciones</text><text class="tipo" x="288" y="140" text-anchor="end">DECIMAL(12,2)</text>
+  </g>
+
+  <!-- detalle_pedido -->
+  <g transform="translate(450,560)">
+    <rect class="t" width="300" height="160" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#d97706"/>
+    <text class="nombre" x="12" y="21">detalle_pedido  (Tabla C)</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="fk" x="12" y="74">FK pedido_id (CASCADE)</text><text class="tipo" x="288" y="74" text-anchor="end">→ pedido.id</text>
+    <text class="fk" x="12" y="96">FK producto_id</text><text class="tipo" x="288" y="96" text-anchor="end">→ producto.id</text>
+    <text class="c" x="12" y="118">cantidad</text><text class="tipo" x="288" y="118" text-anchor="end">INT</text>
+    <text class="c" x="12" y="140">precio_unitario · subtotal</text><text class="tipo" x="288" y="140" text-anchor="end">DECIMAL(12,2)</text>
+  </g>
+
+  <!-- producto -->
+  <g transform="translate(860,330)">
+    <rect class="t" width="300" height="204" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#2563eb"/>
+    <text class="nombre" x="12" y="21">producto  (Tabla B)</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="c" x="12" y="74">codigo (UNIQUE)</text><text class="tipo" x="288" y="74" text-anchor="end">VARCHAR(20)</text>
+    <text class="c" x="12" y="96">nombre · descripcion</text><text class="tipo" x="288" y="96" text-anchor="end">VARCHAR</text>
+    <text class="c" x="12" y="118">categoria</text><text class="tipo" x="288" y="118" text-anchor="end">VARCHAR(60)</text>
+    <text class="c" x="12" y="140">precio</text><text class="tipo" x="288" y="140" text-anchor="end">DECIMAL(12,2)</text>
+    <text class="c" x="12" y="162">stock</text><text class="tipo" x="288" y="162" text-anchor="end">INT</text>
+    <text class="c" x="12" y="184">activo · created_at</text><text class="tipo" x="288" y="184" text-anchor="end">BOOLEAN · DATETIME</text>
+  </g>
+
+  <!-- movimiento_inventario -->
+  <g transform="translate(860,70)">
+    <rect class="t" width="300" height="160" rx="6"/>
+    <rect class="h" width="300" height="30" rx="6" fill="#2563eb"/>
+    <text class="nombre" x="12" y="21">movimiento_inventario  (Tabla D)</text>
+    <text class="pk" x="12" y="52">PK id</text><text class="tipo" x="288" y="52" text-anchor="end">BIGINT</text>
+    <text class="fk" x="12" y="74">FK producto_id (CASCADE)</text><text class="tipo" x="288" y="74" text-anchor="end">→ producto.id</text>
+    <text class="c" x="12" y="96">tipo</text><text class="tipo" x="288" y="96" text-anchor="end">ENUM(ENTRADA,SALIDA,AJUSTE)</text>
+    <text class="c" x="12" y="118">cantidad</text><text class="tipo" x="288" y="118" text-anchor="end">INT</text>
+    <text class="c" x="12" y="140">motivo · fecha</text><text class="tipo" x="288" y="140" text-anchor="end">VARCHAR · DATETIME</text>
+  </g>
+
+  <!-- Relaciones -->
+  <!-- usuario 1 — N cliente -->
+  <path class="rel" d="M190,230 L190,330"/>
+  <text class="card" x="198" y="250">1</text><text class="card" x="198" y="322">N</text>
+  <text x="206" y="285" font-size="12" fill="#475569">vendedor asignado (opcional)</text>
+
+  <!-- cliente 1 — N pedido -->
+  <path class="rel" d="M340,404 L450,404"/>
+  <text class="card" x="348" y="398">1</text><text class="card" x="432" y="398">N</text>
+  <text x="352" y="424" font-size="12" fill="#475569">realiza</text>
+
+  <!-- pedido 1 — N detalle -->
+  <path class="rel" d="M600,490 L600,560"/>
+  <text class="card" x="608" y="508">1</text><text class="card" x="608" y="552">N</text>
+  <text x="620" y="530" font-size="12" fill="#475569">contiene</text>
+
+  <!-- producto 1 — N detalle -->
+  <path class="rel" d="M1010,534 L1010,640 L750,640"/>
+  <text class="card" x="1018" y="552">1</text><text class="card" x="760" y="632">N</text>
+  <text x="820" y="660" font-size="12" fill="#475569">aparece en</text>
+
+  <!-- producto 1 — N movimiento -->
+  <path class="rel" d="M1010,330 L1010,230"/>
+  <text class="card" x="1018" y="322">1</text><text class="card" x="1018" y="250">N</text>
+  <text x="1026" y="285" font-size="12" fill="#475569">registra</text>
+
+  <!-- Grupos por microservicio -->
+  <rect x="40" y="590" width="300" height="130" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="56" y="614" class="grupo" fill="#0f172a">Propiedad de las tablas</text>
+  <rect x="56" y="628" width="14" height="14" fill="#16a34a"/><text x="78" y="640" font-size="12" fill="#334155">usuarios-service</text>
+  <rect x="56" y="654" width="14" height="14" fill="#2563eb"/><text x="78" y="666" font-size="12" fill="#334155">inventario-service</text>
+  <rect x="56" y="680" width="14" height="14" fill="#d97706"/><text x="78" y="692" font-size="12" fill="#334155">pedidos-service (principal)</text>
+  <text x="56" y="712" font-size="11" fill="#64748b">FK = llave foránea · PK = llave primaria</text>
+</svg>
