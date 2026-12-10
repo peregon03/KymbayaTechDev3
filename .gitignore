@@ -1,0 +1,28 @@
+# Maven
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+*.swp
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Variables locales
+.env
+
+# Node (scripts de documentacion y capturas)
+node_modules/
+scripts/node_modules/
+docs/fuente/documento.html
+
+# Logs
+*.log
