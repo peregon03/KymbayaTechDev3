@@ -1,0 +1,163 @@
+# Levanta todo el sistema:   docker compose up --build
+# Interfaz web:              http://localhost:8080   (admin / admin123)
+# API Gateway:               http://localhost:8090
+
+name: tienda-microservicios
+
+x-servicio-negocio: &servicio-negocio
+  restart: on-failure
+  networks: [tienda-net]
+  depends_on:
+    mysql:
+      condition: service_healthy
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: tienda-mysql
+    restart: on-failure
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: tienda_db
+      MYSQL_USER: ${DB_USER:-tienda}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-tienda123}
+      TZ: America/Bogota
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      # 127.0.0.1 obliga a usar TCP: asi no queda "healthy" mientras corre el servidor temporal de inicializacion
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks: [tienda-net]
+
+  usuarios-service:
+    <<: *servicio-negocio
+    build:
+      context: .
+      dockerfile: usuarios-service/Dockerfile
+    image: tienda/usuarios-service:1.0
+    container_name: usuarios-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tienda_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-tienda}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-tienda123}
+      JWT_SECRET: ${JWT_SECRET:-tienda-microservicios-clave-de-desarrollo-univalle-2026}
+      JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-120}
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8081/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  inventario-service:
+    <<: *servicio-negocio
+    build:
+      context: .
+      dockerfile: inventario-service/Dockerfile
+    image: tienda/inventario-service:1.0
+    container_name: inventario-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tienda_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-tienda}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-tienda123}
+      JWT_SECRET: ${JWT_SECRET:-tienda-microservicios-clave-de-desarrollo-univalle-2026}
+    ports:
+      - "8082:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8082/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  pedidos-service:
+    <<: *servicio-negocio
+    build:
+      context: .
+      dockerfile: pedidos-service/Dockerfile
+    image: tienda/pedidos-service:1.0
+    container_name: pedidos-service
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/tienda_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota
+      SPRING_DATASOURCE_USERNAME: ${DB_USER:-tienda}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-tienda123}
+      JWT_SECRET: ${JWT_SECRET:-tienda-microservicios-clave-de-desarrollo-univalle-2026}
+      USUARIOS_URL: http://usuarios-service:8081
+      INVENTARIO_URL: http://inventario-service:8082
+    ports:
+      - "8083:8083"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8083/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    image: tienda/api-gateway:1.0
+    container_name: api-gateway
+    restart: on-failure
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-tienda-microservicios-clave-de-desarrollo-univalle-2026}
+      USUARIOS_URL: http://usuarios-service:8081
+      INVENTARIO_URL: http://inventario-service:8082
+      PEDIDOS_URL: http://pedidos-service:8083
+    ports:
+      - "8090:8090"
+    depends_on:
+      usuarios-service:
+        condition: service_healthy
+      inventario-service:
+        condition: service_healthy
+      pedidos-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8090/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks: [tienda-net]
+
+  frontend-service:
+    build:
+      context: .
+      dockerfile: frontend-service/Dockerfile
+    image: tienda/frontend-service:1.0
+    container_name: frontend-service
+    restart: on-failure
+    environment:
+      GATEWAY_URL: http://api-gateway:8090
+    ports:
+      - "8080:8080"
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    networks: [tienda-net]
+
+networks:
+  tienda-net:
+    name: tienda-net
+
+volumes:
+  mysql-data:
