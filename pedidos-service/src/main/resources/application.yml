@@ -1,0 +1,36 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: pedidos-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3307/tienda_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota}
+    username: ${SPRING_DATASOURCE_USERNAME:tienda}
+    password: ${SPRING_DATASOURCE_PASSWORD:tienda123}
+  jpa:
+    hibernate:
+      ddl-auto: none   # el esquema lo crea database/init.sql
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Bogota
+
+# URLs de los otros microservicios (en Docker se usan los nombres de los contenedores)
+servicios:
+  usuarios-url: ${USUARIOS_URL:http://localhost:8081}
+  inventario-url: ${INVENTARIO_URL:http://localhost:8082}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.univalle.tienda: INFO
