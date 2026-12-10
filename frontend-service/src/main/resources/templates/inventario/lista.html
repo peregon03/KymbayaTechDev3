@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inventario')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inventario')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h1 class="h3 mb-3"><i class="bi bi-arrow-left-right"></i> Movimientos de inventario</h1>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold"><i class="bi bi-plus-circle"></i> Registrar movimiento</div>
+        <div class="card-body">
+            <form th:action="@{/inventario/movimientos}" th:object="${form}" method="post" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label" for="productoId">Producto *</label>
+                    <select class="form-select" th:field="*{productoId}" required>
+                        <option value="">Seleccione...</option>
+                        <option th:each="p : ${productos}" th:value="${p.id}"
+                                th:text="${p.codigo + ' - ' + p.nombre + ' (stock: ' + p.stock + ')'}">producto</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="tipo">Tipo *</label>
+                    <select class="form-select" th:field="*{tipo}" required>
+                        <option value="ENTRADA">ENTRADA</option>
+                        <option value="SALIDA">SALIDA</option>
+                        <option value="AJUSTE">AJUSTE</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="cantidad">Cantidad *</label>
+                    <input type="number" class="form-control" th:field="*{cantidad}" step="1" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="motivo">Motivo</label>
+                    <input type="text" class="form-control" th:field="*{motivo}" maxlength="150" placeholder="Ej: Compra a proveedor">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-lg"></i></button>
+                </div>
+                <div class="col-12 form-text mt-1">
+                    ENTRADA suma al stock · SALIDA resta (no permite stock negativo) · AJUSTE corrige con signo (ej: -2 por producto averiado).
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+        <form th:action="@{/inventario}" method="get" class="d-flex gap-2">
+            <select name="productoId" class="form-select" onchange="this.form.submit()">
+                <option value="">Todos los productos</option>
+                <option th:each="p : ${productos}" th:value="${p.id}" th:text="${p.codigo + ' - ' + p.nombre}"
+                        th:selected="${p.id == productoId}">producto</option>
+            </select>
+        </form>
+        <span class="small text-muted" th:text="${#lists.size(movimientos)} + ' movimiento(s)'">0</span>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>#</th><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="text-end">Cantidad</th><th>Motivo</th><th class="text-center">Stock actual</th><th class="text-end"></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="m : ${movimientos}">
+                    <td th:text="${m.id}">1</td>
+                    <td class="text-nowrap" th:text="${#temporals.format(m.fecha, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td><span class="text-muted small" th:text="${m.productoCodigo}">P001</span> <span th:text="${m.productoNombre}">producto</span></td>
+                    <td><span class="badge" th:classappend="${m.badgeClass}" th:text="${m.tipo}">tipo</span></td>
+                    <td class="text-end" th:text="${m.cantidad}">0</td>
+                    <td th:text="${m.motivo}">motivo</td>
+                    <td class="text-center" th:text="${m.stockActual}">0</td>
+                    <td class="text-end acciones">
+                        <form th:action="@{/inventario/movimientos/{id}/eliminar(id=${m.id})}" method="post"
+                              onsubmit="return confirm('¿Eliminar el movimiento? Se revertirá su efecto sobre el stock.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(movimientos)}"><td colspan="8" class="text-center text-muted py-4">No hay movimientos</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

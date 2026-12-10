@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pedidos')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('pedidos')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h1 class="h3 mb-0"><i class="bi bi-receipt"></i> Pedidos</h1>
+        <a th:href="@{/pedidos/nuevo}" class="btn btn-primary"><i class="bi bi-cart-plus"></i> Nuevo pedido</a>
+    </div>
+
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link" th:classappend="${estado == null or estado == ''} ? 'active'" th:href="@{/pedidos}">Todos</a></li>
+        <li class="nav-item" th:each="e : ${estados}">
+            <a class="nav-link" th:classappend="${e == estado} ? 'active'" th:href="@{/pedidos(estado=${e})}" th:text="${e}">estado</a>
+        </li>
+    </ul>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th>#</th><th>Fecha</th><th>Cliente</th><th class="text-center">Unidades</th><th class="text-end">Total</th><th>Estado</th><th class="text-end">Acciones</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${pedidos}">
+                    <td><a th:href="@{/pedidos/{id}(id=${p.id})}" class="fw-semibold" th:text="${p.id}">1</a></td>
+                    <td class="text-nowrap" th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="${p.clienteNombre}">cliente</td>
+                    <td class="text-center" th:text="${p.cantidadItems}">0</td>
+                    <td class="text-end text-money" th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">0</td>
+                    <td><span class="badge" th:classappend="${p.badgeClass}" th:text="${p.estado}">estado</span></td>
+                    <td class="text-end acciones text-nowrap">
+                        <a th:href="@{/pedidos/{id}(id=${p.id})}" class="btn btn-sm btn-outline-primary" title="Ver detalle"><i class="bi bi-eye"></i></a>
+                        <form th:action="@{/pedidos/{id}/eliminar(id=${p.id})}" method="post"
+                              th:data-id="${p.id}" onsubmit="return confirm('¿Eliminar el pedido #' + this.dataset.id + '? Si está PENDIENTE se devuelve el stock.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(pedidos)}"><td colspan="7" class="text-center text-muted py-4">No hay pedidos</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-footer bg-white small text-muted" th:text="${#lists.size(pedidos)} + ' pedido(s)'">0</div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

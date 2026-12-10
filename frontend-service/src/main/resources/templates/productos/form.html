@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null} ? 'Registrar producto' : 'Editar producto')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('productos')}"></nav>
+
+<main class="container py-4" style="max-width: 860px;">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h1 class="h3 mb-3">
+        <i class="bi bi-box-seam"></i>
+        <span th:text="${form.id == null} ? 'Registrar producto' : 'Editar producto #' + ${form.id}">Producto</span>
+    </h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/productos/guardar}" th:object="${form}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}">
+                <div class="col-md-4">
+                    <label class="form-label" for="codigo">Código *</label>
+                    <input type="text" class="form-control text-uppercase" th:field="*{codigo}" maxlength="20" required>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input type="text" class="form-control" th:field="*{nombre}" maxlength="120" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="descripcion">Descripción</label>
+                    <input type="text" class="form-control" th:field="*{descripcion}" maxlength="255">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="categoria">Categoría *</label>
+                    <input type="text" class="form-control" th:field="*{categoria}" list="lista-categorias" maxlength="60" required>
+                    <datalist id="lista-categorias">
+                        <option th:each="cat : ${categorias}" th:value="${cat}"></option>
+                    </datalist>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="precio">Precio (COP) *</label>
+                    <input type="number" class="form-control" th:field="*{precio}" min="1" step="0.01" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="stock">Stock *</label>
+                    <input type="number" class="form-control" th:field="*{stock}" min="0" step="1" required>
+                    <div class="form-text" th:text="${form.id == null} ? 'Se registra como movimiento de ENTRADA.' : 'Si cambia, se registra un movimiento de AJUSTE.'">info</div>
+                </div>
+                <div class="col-12">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" th:field="*{activo}">
+                        <label class="form-check-label" for="activo1">Producto activo (disponible para pedidos)</label>
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                    <a th:href="@{/productos}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

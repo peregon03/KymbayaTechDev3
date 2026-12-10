@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Inicio')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('inicio')}"></nav>
+
+<main class="container py-4">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-0">Panel principal</h1>
+            <p class="text-muted mb-0">Bienvenido, <strong th:text="${usuarioActual}">usuario</strong></p>
+        </div>
+        <a th:href="@{/pedidos/nuevo}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Nuevo pedido</a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <a th:href="@{/clientes}" class="text-decoration-none">
+                <div class="card card-stat shadow-sm h-100"><div class="card-body">
+                    <div class="text-muted small"><i class="bi bi-people"></i> Clientes</div>
+                    <div class="valor text-body" th:text="${totalClientes}">0</div>
+                </div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a th:href="@{/productos}" class="text-decoration-none">
+                <div class="card card-stat info shadow-sm h-100"><div class="card-body">
+                    <div class="text-muted small"><i class="bi bi-box-seam"></i> Productos</div>
+                    <div class="valor text-body" th:text="${totalProductos}">0</div>
+                </div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a th:href="@{/pedidos}" class="text-decoration-none">
+                <div class="card card-stat success shadow-sm h-100"><div class="card-body">
+                    <div class="text-muted small"><i class="bi bi-receipt"></i> Pedidos</div>
+                    <div class="valor text-body" th:text="${totalPedidos}">0</div>
+                    <div class="small text-muted"><span th:text="${pendientes}">0</span> pendientes</div>
+                </div></div>
+            </a>
+        </div>
+        <div class="col-6 col-lg-3">
+            <a th:href="@{/productos}" class="text-decoration-none">
+                <div class="card card-stat warning shadow-sm h-100"><div class="card-body">
+                    <div class="text-muted small"><i class="bi bi-exclamation-triangle"></i> Stock bajo (&lt; 5)</div>
+                    <div class="valor text-body" th:text="${totalStockBajo}">0</div>
+                </div></div>
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <span class="fw-semibold"><i class="bi bi-clock-history"></i> Últimos pedidos</span>
+                    <span class="small text-muted">Ventas (sin cancelados):
+                        <strong class="text-money" th:text="'$ ' + ${#numbers.formatDecimal(ventas, 1, 'POINT', 0, 'COMMA')}">$ 0</strong></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light"><tr><th>#</th><th>Cliente</th><th>Fecha</th><th class="text-end">Total</th><th>Estado</th></tr></thead>
+                        <tbody>
+                        <tr th:each="p : ${ultimosPedidos}">
+                            <td><a th:href="@{/pedidos/{id}(id=${p.id})}" th:text="${p.id}">1</a></td>
+                            <td th:text="${p.clienteNombre}">cliente</td>
+                            <td th:text="${#temporals.format(p.fecha, 'dd/MM/yyyy')}">fecha</td>
+                            <td class="text-end text-money" th:text="'$ ' + ${#numbers.formatDecimal(p.total, 1, 'POINT', 0, 'COMMA')}">0</td>
+                            <td><span class="badge" th:classappend="${p.badgeClass}" th:text="${p.estado}">estado</span></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(ultimosPedidos)}"><td colspan="5" class="text-center text-muted py-3">No hay pedidos</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card shadow-sm h-100">
+                <div class="card-header bg-white fw-semibold"><i class="bi bi-exclamation-triangle text-warning"></i> Productos con stock bajo</div>
+                <ul class="list-group list-group-flush">
+                    <li th:each="p : ${productosStockBajo}" class="list-group-item d-flex justify-content-between align-items-center">
+                        <span><span class="text-muted small" th:text="${p.codigo}">P001</span> <span th:text="${p.nombre}">producto</span></span>
+                        <span>
+                            <span class="badge text-bg-warning" th:text="${p.stock} + ' und.'">0</span>
+                            <a th:href="@{/inventario(productoId=${p.id})}" class="btn btn-sm btn-outline-success ms-1" title="Registrar entrada"><i class="bi bi-plus-lg"></i></a>
+                        </span>
+                    </li>
+                    <li th:if="${#lists.isEmpty(productosStockBajo)}" class="list-group-item text-muted text-center py-3">Todo el inventario está en niveles adecuados</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

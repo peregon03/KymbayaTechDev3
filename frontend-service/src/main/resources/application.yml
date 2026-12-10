@@ -1,0 +1,31 @@
+server:
+  port: 8080
+  servlet:
+    session:
+      timeout: 120m
+  error:
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: frontend-service
+  thymeleaf:
+    cache: true
+
+# El front-end SOLO consume el API Gateway
+gateway:
+  url: ${GATEWAY_URL:http://localhost:8090}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    com.univalle.tienda: INFO

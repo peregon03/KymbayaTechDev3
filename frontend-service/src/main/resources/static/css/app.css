@@ -1,0 +1,53 @@
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    background-color: #f5f7fb;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+.card-stat {
+    border: 0;
+    border-left: 4px solid var(--bs-primary);
+}
+
+.card-stat .valor {
+    font-size: 2rem;
+    font-weight: 600;
+}
+
+.card-stat.warning {
+    border-left-color: var(--bs-warning);
+}
+
+.card-stat.success {
+    border-left-color: var(--bs-success);
+}
+
+.card-stat.info {
+    border-left-color: var(--bs-info);
+}
+
+.table td, .table th {
+    vertical-align: middle;
+}
+
+.login-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+}
+
+.acciones form {
+    display: inline;
+}
+
+.text-money {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

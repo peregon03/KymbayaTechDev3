@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Iniciar sesión')}"></head>
+<body>
+<div class="login-wrapper d-flex align-items-center justify-content-center p-3">
+    <div class="card shadow-lg border-0" style="max-width: 420px; width: 100%;">
+        <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+                <i class="bi bi-shop display-5 text-primary"></i>
+                <h1 class="h4 mt-2 mb-0">Tienda con pedidos</h1>
+                <p class="text-muted small">Sistema de gestión basado en microservicios</p>
+            </div>
+
+            <div th:if="${param.expirada}" class="alert alert-warning py-2 small">Su sesión expiró. Ingrese de nuevo.</div>
+            <div th:if="${param.salida}" class="alert alert-info py-2 small">Sesión cerrada correctamente.</div>
+            <div th:if="${error}" class="alert alert-danger py-2 small" th:text="${error}">error</div>
+
+            <form th:action="@{/login}" th:object="${form}" method="post" autocomplete="off">
+                <div class="mb-3">
+                    <label for="username" class="form-label">Usuario</label>
+                    <input type="text" id="username" th:field="*{username}" class="form-control" required autofocus>
+                </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label">Contraseña</label>
+                    <input type="password" id="password" th:field="*{password}" class="form-control" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+            </form>
+
+            <p class="text-center text-muted small mt-4 mb-0">
+                Universidad del Valle – 2026<br>
+                Michael Pérez González · Santiago Sánchez Cardona
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null} ? 'Nuevo usuario' : 'Editar usuario')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('usuarios')}"></nav>
+
+<main class="container py-4" style="max-width: 640px;">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h1 class="h3 mb-3">
+        <i class="bi bi-person-gear"></i>
+        <span th:text="${form.id == null} ? 'Nuevo usuario' : 'Editar usuario #' + ${form.id}">Usuario</span>
+    </h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/usuarios/guardar}" th:object="${form}" method="post" class="row g-3" autocomplete="off">
+                <input type="hidden" th:field="*{id}">
+                <div class="col-12">
+                    <label class="form-label" for="username">Usuario *</label>
+                    <input type="text" class="form-control" th:field="*{username}" minlength="3" maxlength="50" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="password" th:text="${form.id == null} ? 'Contraseña *' : 'Nueva contraseña'">Contraseña</label>
+                    <input type="password" class="form-control" th:field="*{password}" minlength="6" maxlength="72"
+                           th:required="${form.id == null}" autocomplete="new-password">
+                    <div class="form-text" th:if="${form.id != null}">Déjela vacía para conservar la contraseña actual.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="rol">Rol *</label>
+                    <select class="form-select" th:field="*{rol}">
+                        <option value="ADMIN">ADMIN</option>
+                        <option value="VENDEDOR">VENDEDOR</option>
+                    </select>
+                </div>
+                <div class="col-md-6 d-flex align-items-end">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" th:field="*{activo}">
+                        <label class="form-check-label" for="activo1">Usuario activo</label>
+                    </div>
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                    <a th:href="@{/usuarios}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

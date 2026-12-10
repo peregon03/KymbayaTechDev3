@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${form.id == null} ? 'Registrar cliente' : 'Editar cliente')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar('clientes')}"></nav>
+
+<main class="container py-4" style="max-width: 860px;">
+    <div th:replace="~{fragments/layout :: mensajes}"></div>
+
+    <h1 class="h3 mb-3">
+        <i class="bi bi-person-vcard"></i>
+        <span th:text="${form.id == null} ? 'Registrar cliente' : 'Editar cliente #' + ${form.id}">Cliente</span>
+    </h1>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form th:action="@{/clientes/guardar}" th:object="${form}" method="post" class="row g-3">
+                <input type="hidden" th:field="*{id}">
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre *</label>
+                    <input type="text" class="form-control" th:field="*{nombre}" maxlength="80" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="apellido">Apellido *</label>
+                    <input type="text" class="form-control" th:field="*{apellido}" maxlength="80" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="documento">Documento *</label>
+                    <input type="text" class="form-control" th:field="*{documento}" pattern="\d{5,20}"
+                           title="Entre 5 y 20 dígitos" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="email">Email *</label>
+                    <input type="email" class="form-control" th:field="*{email}" maxlength="120" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="telefono">Teléfono</label>
+                    <input type="text" class="form-control" th:field="*{telefono}" maxlength="20">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="usuarioId">Vendedor asignado</label>
+                    <select class="form-select" th:field="*{usuarioId}" th:if="${esAdmin}">
+                        <option value="">Sin asignar</option>
+                        <option th:each="u : ${vendedores}" th:value="${u.id}" th:text="${u.username + ' (' + u.rol + ')'}">vendedor</option>
+                    </select>
+                    <th:block th:unless="${esAdmin}">
+                        <input type="hidden" th:field="*{usuarioId}">
+                        <input type="text" class="form-control" disabled
+                               th:value="${vendedorActual != null} ? ${vendedorActual} : 'Sin asignar'">
+                        <div class="form-text">Solo el administrador puede asignar vendedores.</div>
+                    </th:block>
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="direccion">Dirección</label>
+                    <input type="text" class="form-control" th:field="*{direccion}" maxlength="150">
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
+                    <a th:href="@{/clientes}" class="btn btn-outline-secondary">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
