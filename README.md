@@ -10,7 +10,7 @@
 | Docente | Mg(c). Juan Pablo Pinillos Reina |
 | Integrantes | Michael Pérez González – 2266121 · Santiago Sánchez Cardona – 2359606 |
 | Fecha de entrega | 17 de diciembre de 2026 |
-| Repositorio | **[ENLACE DEL REPOSITORIO PENDIENTE]** ← reemplazar por la URL de GitHub |
+| Repositorio | **https://github.com/peregon03/KymbayaTechDev3** |
 
 Aplicación para pequeños comercios que hoy manejan clientes, inventario y pedidos en cuadernos u hojas de cálculo. Permite registrar clientes, administrar productos y su stock (con historial de movimientos) y crear pedidos que validan al cliente, toman los precios vigentes y descuentan el inventario automáticamente.
 
@@ -81,7 +81,7 @@ Relaciones JPA: `Cliente @ManyToOne → Usuario`, `Usuario @OneToMany(mappedBy) 
 ## Cómo ejecutar
 
 ```bash
-git clone [ENLACE DEL REPOSITORIO PENDIENTE]
+git clone https://github.com/peregon03/KymbayaTechDev3.git
 cd tienda-microservicios
 docker compose up --build        # o: docker-compose up --build
 ```
@@ -195,8 +195,6 @@ Con el sistema levantado: `node scripts/capturas.js` (ver [`scripts/README.md`](
 El repositorio local ya tiene el historial de commits en la rama `main`. Para publicarlo:
 
 ```bash
-git remote add origin https://github.com/<usuario>/tienda-microservicios.git
+git remote add origin https://github.com/peregon03/KymbayaTechDev3.git
 git push -u origin main
 ```
-
-Después reemplace **`[ENLACE DEL REPOSITORIO PENDIENTE]`** en este README y en `docs/Proyecto_Final_Tienda_Microservicios.md`, y regenere el PDF (`node scripts/generar-pdf.js`).
