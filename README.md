@@ -1,6 +1,6 @@
-# Tienda con pedidos – Microservicios con Spring Boot
+# Kymbaya Tech – Microservicios con Spring Boot
 
-**Sistema web de gestión de tienda y pedidos basado en microservicios**
+**Kymbaya Tech – Sistema web de gestión de tienda y pedidos basado en microservicios**
 
 | | |
 |---|---|

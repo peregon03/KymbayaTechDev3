@@ -98,7 +98,9 @@ class PedidoServiceImplTest {
             p.setId(51L);
             return p;
         });
-        // lenient: el mock tambien recibe la llamada para el producto 4 (que no debe fallar)
+        // producto 4 se descuenta sin problemas
+        lenient().doNothing().when(inventarioClient).descontar(eq(4L), anyInt(), anyString());
+        // producto 1 falla → debe compensar lo ya descontado y eliminar el pedido
         lenient().doThrow(new ConflictoException("Stock insuficiente para Arroz"))
                 .when(inventarioClient).descontar(eq(1L), anyInt(), anyString());
 

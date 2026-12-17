@@ -2,7 +2,7 @@
 universidad: Universidad del Valle
 programa: Tecnología en Sistemas
 materia: Desarrollo de Software III
-titulo: Sistema web de gestión de tienda y pedidos basado en microservicios
+titulo: "Kymbaya Tech: Sistema web de gestión de tienda y pedidos basado en microservicios"
 integrantes: Michael Pérez González – 2266121 | Santiago Sánchez Cardona – 2359606
 docente: Mg(c). Juan Pablo Pinillos Reina
 lugar_fecha: Santiago de Cali, 17 de diciembre de 2026
@@ -230,7 +230,7 @@ Cada microservicio tiene un `Dockerfile` *multi-stage*: la primera etapa compila
 Requisito: Docker Desktop (incluye Docker Compose). Desde la raíz del repositorio:
 
 ```
-git clone [ENLACE DEL REPOSITORIO PENDIENTE]
+git clone https://github.com/peregon03/KymbayaTechDev3.git
 cd tienda-microservicios
 docker compose up --build
 ```
@@ -246,34 +246,32 @@ Cuando `docker compose ps` muestre los seis contenedores como *healthy*, abrir *
 
 ### C. Repositorio
 
-Código fuente: **[ENLACE DEL REPOSITORIO PENDIENTE]**
+Código fuente: **https://github.com/peregon03/KymbayaTechDev3**
 
 ### D. Capturas del sistema funcionando
 
-![Contenedores del sistema en estado healthy (docker compose ps)](capturas/01_docker_compose_ps.png)
+![Ejecución de docker-compose up: api-gateway en estado Healthy y frontend-service iniciado (Spring Boot 3.4.5, Java 21)](capturas/01_docker_compose_up_logs.png)
 
-![Pantalla de inicio de sesión](capturas/02_login.png)
+![Pantalla de inicio de sesión de Kymbaya Tech](capturas/02_login.png)
 
-![Panel principal con el menú de navegación](capturas/03_dashboard.png)
+![Panel principal: totales de clientes, productos y pedidos, alertas de stock bajo y últimos pedidos](capturas/03_dashboard.png)
 
-![Listado de clientes](capturas/04_clientes_lista.png)
+![Menú de navegación desplegado: Inicio, Clientes, Productos, Inventario, Pedidos y Usuarios (rol ADMIN)](capturas/04_menu_navegacion.png)
 
-![Formulario de registro de cliente](capturas/05_clientes_form.png)
+![Listado de clientes con búsqueda y acciones (CRUD)](capturas/05_clientes_listado.png)
 
-![Listado de productos con stock bajo resaltado](capturas/06_productos_lista.png)
+![Listado de productos con filtro por categoría y resaltado de stock bajo](capturas/07_productos_listado.png)
 
-![Formulario de producto](capturas/07_productos_form.png)
+![Listado de pedidos con filtro por estado](capturas/10_pedidos_listado.png)
 
-![Movimientos de inventario](capturas/08_inventario.png)
+![Detalle del pedido: líneas, subtotales, total y actualización de estado](capturas/12_pedido_detalle.png)
 
-![Listado de pedidos](capturas/09_pedidos_lista.png)
+![Endpoint /actuator/health del API Gateway (puerto 8090) con estado UP](capturas/13_gateway_health.png)
 
-![Formulario de nuevo pedido con varias líneas](capturas/10_pedidos_form.png)
+![Postman: POST /api/auth/login por el gateway devuelve el token JWT (200)](capturas/14_api_login_token.png)
 
-![Detalle de un pedido](capturas/11_pedido_detalle.png)
+![Postman: GET /api/productos sin token — 401 Unauthorized desde el filtro JWT del gateway](capturas/15_api_sin_token_401.png)
 
-![GET /api/productos a través del gateway con token (200)](capturas/12_gateway_con_token.png)
+![Postman: GET /api/productos con Bearer Token — 200 con el listado en JSON](capturas/16_api_con_token_200.png)
 
-![GET /api/productos sin token (401)](capturas/13_gateway_sin_token.png)
-
-![Tablas de MySQL con datos (SELECT de cada tabla)](capturas/14_mysql_tablas.png)
+![Consultas SELECT en MySQL (contenedor tienda-mysql): tablas con los datos iniciales y llaves foráneas](capturas/17_mysql_tablas.png)

@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__plugin_claude-mem_mcp-search__work_state_read",
+      "mcp__plugin_claude-mem_mcp-search__search",
+      "Bash(docker --version)",
+      "Bash(docker compose:*)",
+      "Bash(wsl --status)"
+    ]
+  }
+}
